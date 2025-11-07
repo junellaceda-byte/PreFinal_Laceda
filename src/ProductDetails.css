@@ -1,0 +1,66 @@
+.product-details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px;
+  font-family: "Poppins", sans-serif;
+}
+
+.details-container {
+  display: flex;
+  gap: 30px;
+  align-items: center;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  padding: 30px;
+  max-width: 900px;
+  width: 100%;
+}
+
+.details-image {
+  width: 300px;
+  height: 300px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #f9f9f9;
+}
+
+.details-info h2 {
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+
+.details-description {
+  font-size: 1rem;
+  color: #555;
+  margin-bottom: 10px;
+}
+
+.details-price {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #222;
+  margin-bottom: 10px;
+}
+
+.details-stock {
+  color: #777;
+  font-size: 0.95rem;
+}
+
+.back-btn {
+  align-self: flex-start;
+  background: #111;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.back-btn:hover {
+  background: #333;
+}

@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 import "./AddProduct.css";
 
-function AddProduct({ onAddProduct }) {
+function AddProduct({ onAddProduct, onAddFeaturedItem }) {
   const [image, setImage] = useState("");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [stock, setStock] = useState("");
+  const [type, setType] = useState("product");
   const [error, setError] = useState("");
   const [preview, setPreview] = useState("");
 
@@ -15,11 +16,9 @@ function AddProduct({ onAddProduct }) {
 
     if (value.startsWith("http://") || value.startsWith("https://")) {
       setPreview(value);
-    }
-    else if (value.startsWith("/")) {
+    } else if (value.startsWith("/")) {
       setPreview(`${process.env.PUBLIC_URL}${value}`);
-    }
-    else {
+    } else {
       setPreview("");
     }
   };
@@ -32,8 +31,8 @@ function AddProduct({ onAddProduct }) {
       return;
     }
 
-    const newProduct = {
-      id: Date.now(), // Auto ID
+    const newItem = {
+      id: Date.now(),
       image: image.trim(),
       name: name.trim(),
       description: description.trim(),
@@ -41,7 +40,11 @@ function AddProduct({ onAddProduct }) {
       stock: parseInt(stock, 10),
     };
 
-    onAddProduct(newProduct);
+    if (type === "featured" && onAddFeaturedItem) {
+      onAddFeaturedItem(newItem);
+    } else {
+      onAddProduct(newItem);
+    }
 
     setImage("");
     setName("");
@@ -50,12 +53,22 @@ function AddProduct({ onAddProduct }) {
     setStock("");
     setPreview("");
     setError("");
+    setType("product");
   };
 
   return (
     <div className="add-product-container">
-      <h2>Add New Product</h2>
+      <h2>Add New Item</h2>
+
       <form className="add-product-form" onSubmit={handleSubmit}>
+        <label>
+          Add as:
+          <select value={type} onChange={(e) => setType(e.target.value)}>
+            <option value="product">Regular Product</option>
+            <option value="featured">Featured Item</option>
+          </select>
+        </label>
+
         <input
           type="text"
           placeholder="Image (e.g. /51369.jpg or https://...)"
@@ -71,7 +84,7 @@ function AddProduct({ onAddProduct }) {
 
         <input
           type="text"
-          placeholder="Product Name"
+          placeholder="Item Name"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
@@ -99,7 +112,7 @@ function AddProduct({ onAddProduct }) {
         {error && <p className="error-message">{error}</p>}
 
         <button type="submit" className="add-btn">
-          Add Product
+          Add Item
         </button>
       </form>
     </div>

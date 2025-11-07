@@ -1,9 +1,11 @@
 import React, { useState } from "react";
+import { Routes, Route, useNavigate } from "react-router-dom";
 import ImageSlider from "./ImageSlider";
 import ProductBox from "./ProductBox";
 import FeaturedBox from "./FeaturedBox";
 import Checkout from "./Checkout";
 import AddProduct from "./AddProduct";
+import ProductDetails from "./ProductDetails";
 
 import img1 from "./assets/Watch1.avif";
 import img2 from "./assets/Watch2.avif";
@@ -18,10 +20,13 @@ import img10 from "./assets/Watch10.avif";
 import img11 from "./assets/Watch11.avif";
 import img12 from "./assets/Watch12.avif";
 import img13 from "./assets/Watch13.avif";
-import img14 from "./assets/FeatItem.avif";
+import img14 from "./assets/Watch14.avif";
+import img15 from "./assets/FeatItem.avif";
 import "./App.css";
 
 function App() {
+  const navigate = useNavigate();
+
   const [cartItems, setCartItems] = useState([]);
   const [showCheckout, setShowCheckout] = useState(false);
   const [checkoutMessage, setCheckoutMessage] = useState("");
@@ -41,39 +46,41 @@ function App() {
     { id: 11, image: img11, name: "Carbon Series Watch", price: 179.99, description: "Rugged carbon-fiber design for durability and performance.", stock: 11 },
     { id: 12, image: img12, name: "Urban Series", price: 139.99, description: "Trendy design for daily wear with minimalist charm.", stock: 22 },
     { id: 13, image: img13, name: "Classic Heritage", price: 109.99, description: "Retro-inspired design that stands the test of time.", stock: 18 },
+    { id: 14, image: img14, name: "MTP-VD01G-9EV", price: 109.99, description: "Gold for for Time is Money", stock: 15 },
   ]);
 
-  const [featuredItem, setFeaturedItem] = useState({
-    id: 14,
-    image: img14,
-    name: "Limited Edition Chronograph",
-    price: 249.99,
-    description: "Premium limited-edition watch combining precision and bold design.",
-    stock: 5,
-  });
+  const [featuredItems, setFeaturedItems] = useState([
+    {
+      id: 15,
+      image: img15,
+      name: "Limited Edition Chronograph",
+      price: 249.99,
+      description: "Premium limited-edition watch combining precision and bold design.",
+      stock: 5,
+    },
+  ]);
 
-  const sliderImages = [img1, img2, img3, img4, img5, img6, img7, img8, img9, img10, img11, img12, img13, img14];
+  const sliderImages = [img2, img3, img5, img7, img9, img10];
 
   const handleQuantityChange = (product, change) => {
     setCartItems((prev) => {
       const existing = prev.find((item) => item.id === product.id);
-      const stock = product.id === featuredItem.id
-        ? featuredItem.stock
-        : products.find((p) => p.id === product.id)?.stock;
+      const stock =
+        featuredItems.find((f) => f.id === product.id)?.stock ||
+        products.find((p) => p.id === product.id)?.stock ||
+        0;
 
-      if (!stock || (stock <= 0 && change > 0)) return prev;
+      if (change > 0 && existing && existing.quantity >= stock) return prev;
+      if (change > 0 && !existing && stock <= 0) return prev;
 
       if (existing) {
-        const qty = existing.quantity + change;
-        if (qty > stock) return prev;
-
-        const updated = prev
-          .map((item) =>
-            item.id === product.id ? { ...item, quantity: qty } : item
-          )
-          .filter((item) => item.quantity > 0);
-
-        return updated;
+        const newQty = existing.quantity + change;
+        if (newQty <= 0) {
+          return prev.filter((i) => i.id !== product.id);
+        }
+        return prev.map((i) =>
+          i.id === product.id ? { ...i, quantity: newQty } : i
+        );
       }
 
       if (change > 0) {
@@ -92,70 +99,104 @@ function App() {
       })
     );
 
-    const featuredCart = cartItems.find((c) => c.id === featuredItem.id);
-    if (featuredCart) {
-      setFeaturedItem((prev) => ({
-        ...prev,
-        stock: Math.max(prev.stock - featuredCart.quantity, 0),
-      }));
-    }
+    setFeaturedItems((prev) =>
+      prev.map((feat) => {
+        const cart = cartItems.find((c) => c.id === feat.id);
+        return cart ? { ...feat, stock: Math.max(feat.stock - cart.quantity, 0) } : feat;
+      })
+    );
 
     setCartItems([]);
     setShowCheckout(false);
     setCheckoutMessage(`✅ You checked out ₱${totalPrice.toFixed(2)} worth of items`);
     setResetTrigger((prev) => !prev);
-
     setTimeout(() => setCheckoutMessage(""), 2500);
   };
 
-  const handleAddProduct = (newProduct) => setProducts((prev) => [...prev, newProduct]);
-  const totalQuantity = cartItems.reduce((acc, i) => acc + i.quantity, 0);
+  const handleAddProduct = (newProduct, isFeatured = false) => {
+    if (isFeatured) {
+      setFeaturedItems((prev) => [...prev, newProduct]);
+    } else {
+      setProducts((prev) => [...prev, newProduct]);
+    }
+    navigate("/");
+  };
+
+  const totalQuantity = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <div className="app-container">
-      {totalQuantity > 0 && (
-        <button className="floating-checkout-btn" onClick={() => setShowCheckout(true)}>
-          🛒 {totalQuantity} item(s)
-        </button>
-      )}
-      {checkoutMessage && <div className="floating-message">{checkoutMessage}</div>}
+    <Routes>
+      <Route
+        path="/"
+        element={
+          <div className="app-container">
+            {totalQuantity > 0 && (
+              <button
+                className="floating-checkout-btn"
+                onClick={() => setShowCheckout(true)}
+              >
+                🛒 {totalQuantity} item(s)
+              </button>
+            )}
+            {checkoutMessage && <div className="floating-message">{checkoutMessage}</div>}
 
-      {showCheckout && (
-        <Checkout
-          cartItems={cartItems}
-          onConfirm={handleConfirmCheckout}
-          onClose={() => setShowCheckout(false)}
-        />
-      )}
-
-      <div className="top-section">
-        <ImageSlider images={sliderImages} />
-
-        <div className="overlay-section">
-          <div className="featured-left">
-            <FeaturedBox
-              product={featuredItem}
-              onQuantityChange={(change) => handleQuantityChange(featuredItem, change)}
-              resetTrigger={resetTrigger}
-            />
-          </div>
-
-          <div className="product-list-right">
-            {products.map((item) => (
-              <ProductBox
-                key={item.id}
-                product={item}
-                onQuantityChange={(change) => handleQuantityChange(item, change)}
-                resetTrigger={resetTrigger}
+            {showCheckout && (
+              <Checkout
                 cartItems={cartItems}
+                onConfirm={handleConfirmCheckout}
+                onClose={() => setShowCheckout(false)}
               />
-            ))}
-          </div>
-        </div>
-      </div>
+            )}
 
-      <AddProduct onAddProduct={handleAddProduct} />
-    </div>
+            <div className="top-section">
+              <ImageSlider images={sliderImages} />
+
+              <div className="overlay-section">
+                <div className="featured-left">
+                  {featuredItems.map((item) => (
+                    <FeaturedBox
+                      key={item.id}
+                      product={item}
+                      onQuantityChange={(change) =>
+                        handleQuantityChange(item, change)
+                      }
+                      resetTrigger={resetTrigger}
+                    />
+                  ))}
+                </div>
+
+                <div className="product-list-right">
+                  {products.map((item) => (
+                    <ProductBox
+                      key={item.id}
+                      product={item}
+                      onQuantityChange={(change) =>
+                        handleQuantityChange(item, change)
+                      }
+                      resetTrigger={resetTrigger}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <button
+              className="add-product-btn"
+              onClick={() => navigate("/add-product")}
+            >
+              ➕ Add Product / Featured Item
+            </button>
+          </div>
+        }
+      />
+
+      <Route
+        path="/add-product"
+        element={<AddProduct onAddProduct={handleAddProduct} />}
+      />
+
+      <Route path="/product/:id" element={<ProductDetails />} />
+    </Routes>
   );
 }
 
